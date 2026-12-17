@@ -15,16 +15,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // All seeded users have the password "password".
         User::factory()->admin()->create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
         ]);
 
         User::factory()->create([
-            'name' => 'Customer',
-            'email' => 'customer@example.com',
+            'name' => 'Customer 1',
+            'email' => 'customer1@example.com',
         ]);
+
+        // A second known customer, for testing "can't see another user's order".
+        User::factory()->create([
+            'name' => 'Customer 2',
+            'email' => 'customer2@example.com',
+        ]);
+
+        User::factory()->count(2)->create();
+
+        $this->call(EventSeeder::class);
     }
 }
