@@ -14,19 +14,25 @@ cp .env.example .env && php artisan key:generate
 # Create a MySQL database called event_ticketing, then fill in DB_* and STRIPE_KEY / STRIPE_SECRET in .env
 php artisan migrate --seed
 stripe login
-stripe listen --events checkout.session.completed,checkout.session.expired --forward-to 127.0.0.1:8000/stripe/webhook
-# Copy the whsec_... it prints into STRIPE_WEBHOOK_SECRET in .env
+stripe listen --print-secret   # copy the whsec_... into STRIPE_WEBHOOK_SECRET in .env
 ```
 
-Then run these, each in its own terminal (keep `stripe listen` running too):
+In `.env`, also uncomment `PHP_CLI_SERVER_WORKERS=4`. `php artisan serve` handles one request at a time by default, so a checkout, a Stripe redirect and a webhook arriving together would queue behind each other. (Needs the `pcntl` and `posix` PHP extensions; without them it falls back to one worker.)
+
+Then run these 4, each in its own terminal, and keep them all running while you test:
 
 ```bash
 php artisan serve          # the app → http://127.0.0.1:8000
+stripe listen --events checkout.session.completed,checkout.session.expired --forward-to 127.0.0.1:8000/stripe/webhook
 php artisan queue:work     # sends confirmation emails
 php artisan schedule:work  # expires unpaid orders every minute
 ```
 
+Without `stripe listen`, payments still succeed on Stripe but the orders stay pending, because the webhook never reaches the app.
+
 Emails are written to `storage/logs/laravel.log` (`MAIL_MAILER=log`).
+
+**Testing with two customers at once:** use a normal window for one and a private/incognito window for the other, so the logins don't share a cookie.
 
 ## Test logins
 
