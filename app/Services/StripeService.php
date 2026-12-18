@@ -39,4 +39,18 @@ class StripeService
             'expires_at' => now()->addMinutes(30)->timestamp,
         ]);
     }
+
+    public function refund(Order $order): void
+    {
+        // The idempotency key makes Stripe ignore a second refund request for the same order.
+        $this->stripe->refunds->create(
+            ['payment_intent' => $order->stripe_payment_intent_id],
+            ['idempotency_key' => 'refund-order-'.$order->id],
+        );
+    }
+
+    public function expireSession(string $sessionId): void
+    {
+        $this->stripe->checkout->sessions->expire($sessionId);
+    }
 }

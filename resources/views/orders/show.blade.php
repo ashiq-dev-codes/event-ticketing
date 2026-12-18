@@ -67,7 +67,11 @@
             </table>
         </div>
 
-        @if ($order->tickets->isNotEmpty())
+        @if ($order->status === App\Enums\OrderStatus::Refunded)
+            <div class="bg-red-50 text-red-800 rounded-lg p-4">
+                This order was refunded in full, so its tickets are no longer valid.
+            </div>
+        @elseif ($order->tickets->isNotEmpty())
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="font-semibold mb-3">Your tickets</h3>
                 <ul class="divide-y">
