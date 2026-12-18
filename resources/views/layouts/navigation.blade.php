@@ -16,6 +16,9 @@
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                             {{ __('Dashboard') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.*')">
+                            {{ __('My orders') }}
+                        </x-nav-link>
                     @endauth
                 </div>
             </div>
@@ -82,6 +85,9 @@
             @auth
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                     {{ __('Dashboard') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.*')">
+                    {{ __('My orders') }}
                 </x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('login')">{{ __('Log in') }}</x-responsive-nav-link>
