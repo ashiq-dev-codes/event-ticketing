@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\TicketTypeController as AdminTicketTypeController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/events');
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -22,6 +25,10 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::resource('events', AdminEventController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::post('events/{event}/ticket-types', [AdminTicketTypeController::class, 'store'])->name('ticket-types.store');
+        Route::get('ticket-types/{ticketType}/edit', [AdminTicketTypeController::class, 'edit'])->name('ticket-types.edit');
+        Route::put('ticket-types/{ticketType}', [AdminTicketTypeController::class, 'update'])->name('ticket-types.update');
     });
 
 require __DIR__.'/auth.php';

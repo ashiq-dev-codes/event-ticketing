@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->foreignId('ticket_type_id')->constrained();
             $table->unsignedInteger('quantity');
+            // Price copied from the ticket type at purchase time, so later price
+            // changes don't rewrite old orders. Never taken from the request.
             $table->unsignedInteger('unit_price');
             $table->timestamps();
         });

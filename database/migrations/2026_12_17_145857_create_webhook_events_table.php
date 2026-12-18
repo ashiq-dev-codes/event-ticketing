@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('webhook_events', function (Blueprint $table) {
             $table->id();
+            // Stripe can send the same event more than once. The unique index makes
+            // sure each event is processed only once, even if two copies arrive together.
             $table->string('stripe_event_id')->unique();
             $table->string('type');
             $table->timestamps();
